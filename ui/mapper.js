@@ -18,6 +18,8 @@ const $lspace       = document.querySelector(".lspace-overlay");
 const $special      = document.querySelector(".special-screen");
 const $specialTitle = $special.querySelector(".special-title");
 const $specialSub   = $special.querySelector(".special-sub");
+const $header       = document.querySelector(".map-header");
+const $zoom         = document.querySelector(".zoom");
 const $zoomIn       = document.querySelector(".zoom-in");
 const $zoomOut      = document.querySelector(".zoom-out");
 const $footer       = document.querySelector(".route-footer");
@@ -142,10 +144,10 @@ const callbacks = {
   },
 };
 
-// Vector-map theme override. Scoped to .map-container so the header, footer
-// and the rest of the panel keep following Mallard. Mallard writes its theme
-// onto :root; custom properties set on the container win for everything
-// inside it. Palettes are a build-time snapshot (scripts/build-themes.mjs).
+// Vector-map theme override. Scoped to .map-container plus the header and
+// footer chips that float over it, so the chrome matches the map it sits on.
+// Mallard writes its theme onto :root; custom properties set on these
+// elements win for everything inside them. Palettes are a build-time snapshot (scripts/build-themes.mjs).
 //
 // The container's data-theme always holds the effective map base, so the
 // light-palette CSS keys off it rather than :root (a dark map theme under a
@@ -155,20 +157,21 @@ let mapTheme = 'auto';
 let appliedVars = [];
 function applyMapTheme() {
   const theme = mapStyle === 'svg' ? mapThemes[mapTheme] : undefined;
-  for (const name of appliedVars) $container.style.removeProperty(name);
+  const themed = [$container, $header, $footer];
+  for (const el of themed) for (const name of appliedVars) el.style.removeProperty(name);
   appliedVars = [];
   if (theme) {
     // --muted is resolved from --fg-muted on :root, so it must be set here too.
     const vars = { ...theme.vars, '--muted': theme.vars['--fg-muted'] };
     for (const [name, value] of Object.entries(vars)) {
       if (value == null) continue;
-      $container.style.setProperty(name, value);
+      for (const el of themed) el.style.setProperty(name, value);
       appliedVars.push(name);
     }
-    $container.style.setProperty('color-scheme', theme.base);
+    for (const el of themed) el.style.setProperty('color-scheme', theme.base);
     appliedVars.push('color-scheme');
   }
-  $container.classList.toggle('theme-forced', !!theme);
+  for (const el of themed) el.classList.toggle('theme-forced', !!theme);
   const hostTheme = document.documentElement.getAttribute('data-theme') || 'dark';
   $container.setAttribute('data-theme', theme ? theme.base : hostTheme);
 }
@@ -203,8 +206,9 @@ $zoomOut.addEventListener("click", () => activeRenderer?.zoomOut?.());
 
 function rewireZoom() {
   const supported = activeRenderer?.supportsZoom ?? false;
-  $zoomIn.hidden  = !supported;
-  $zoomOut.hidden = !supported;
+  // Hide the whole chip, not just the buttons: the wrapper holds whitespace
+  // text nodes, so :empty never matches and a blank card would be left behind.
+  $zoom.hidden = !supported;
 }
 
 // ─── Resize observer for PNG canvas ───────────────────────────────────────
@@ -270,13 +274,15 @@ $routeRecenter.addEventListener("click", async () => {
   activeRenderer?.centerOn?.(current.x, current.y);
 });
 
-$footer.addEventListener("pointerenter", () => {
+// Anchored to the destination chip only: the footer row is click-through and
+// also holds the action chip, whose buttons carry their own titles.
+$routeDest.addEventListener("pointerenter", () => {
   const text = $routeDest.textContent;
-  if (!text) return;
+  if (!text || $routeDest.hidden) return;
   const r = $routeDest.getBoundingClientRect();
   panel.tooltip.show({ x: r.left, y: r.top, width: r.width, height: r.height }, { title: text });
 });
-$footer.addEventListener("pointerleave", () => panel.tooltip.hide());
+$routeDest.addEventListener("pointerleave", () => panel.tooltip.hide());
 
 // ─── Room notes ───────────────────────────────────────────────────────────
 function openNoteEditor(roomId, name) {

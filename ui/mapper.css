@@ -107,7 +107,9 @@ body {
  * Mallard's :root values for everything inside the map. The light-palette
  * rules below key off the container's data-theme, which always holds the
  * effective map base (Mallard's, mirrored from :root, or the chosen theme's). */
-.map-container.theme-forced { color: var(--fg); }
+.map-container.theme-forced,
+.map-header.theme-forced,
+.route-footer.theme-forced  { color: var(--fg); }
 .map-container:focus        { outline: none; }
 .map-container.focused::after {
   content: '';
@@ -302,7 +304,7 @@ body {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 6;
+  z-index: 30;   /* above the floating header/footer chips (z-index 20) */
 }
 .note-editor-card {
   display: flex; flex-direction: column; gap: 8px;
