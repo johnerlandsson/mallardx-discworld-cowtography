@@ -7,10 +7,12 @@
 </head>
 <body>
   <header class="map-header">
-    <span class="map-name">Loading…</span>
+    <span class="map-name chip">Loading…</span>
     <span class="spacer"></span>
-<button class="zoom-out" type="button" title="Zoom out">−</button>
-    <button class="zoom-in"  type="button" title="Zoom in">+</button>
+    <div class="zoom chip">
+      <button class="zoom-out" type="button" title="Zoom out">−</button>
+      <button class="zoom-in"  type="button" title="Zoom in">+</button>
+    </div>
   </header>
   <div class="map-container" tabindex="-1">
     <!-- SVG inlined here for all maps. Map 99 (world disc): img+canvas injected by JS. -->
@@ -40,11 +42,14 @@
     </div>
   </div>
   <footer class="route-footer">
-    <span class="route-dest"></span>
-    <span class="route-error" hidden></span>
-    <button class="route-recenter" type="button" title="Go to current location">⌂</button>
-    <button class="route-walk" type="button" hidden>walk</button>
-    <button class="route-clear" type="button" title="Clear route" hidden>✕</button>
+    <span class="route-dest chip"></span>
+    <span class="route-error chip" hidden></span>
+    <span class="spacer"></span>
+    <div class="route-actions chip">
+      <button class="route-recenter" type="button" title="Go to current location">⌂</button>
+      <button class="route-walk" type="button" hidden>walk</button>
+      <button class="route-clear" type="button" title="Clear route" hidden>✕</button>
+    </div>
   </footer>
   <script type="module" src="mapper.js"></script>
 </body>
