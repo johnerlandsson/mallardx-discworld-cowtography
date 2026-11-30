@@ -19,6 +19,7 @@
 
 html, body { margin: 0; padding: 0; height: 100%; }
 body {
+  position: relative;   /* anchors the floating header/footer chips */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--fg);
@@ -27,20 +28,64 @@ body {
   overflow: hidden;
 }
 
-.map-header {
+/* ─── Floating chrome ──────────────────────────────────────────────────────────
+ * The header and route footer float over the map instead of taking rows of
+ * their own, so the map fills the whole panel. The rows themselves are
+ * click-through (the map pans under the empty stretches); only the .chip cards
+ * inside take pointer events. Chips are inset, bordered, rounded cards in the
+ * same family as Mallard's floating dock headers. An empty chip (no map name,
+ * no route) disappears. */
+.map-header,
+.route-footer {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  z-index: 20;
   display: flex;
   align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  background: var(--bg-elevated);
-  border-bottom: 1px solid var(--border);
+  gap: 6px;
+  pointer-events: none;
   font-size: 12px;
-  flex: 0 0 auto;
 }
-.map-header .map-name { flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map-header .spacer   { flex: 1 1 auto; }
+.map-header   { top: 8px; }
+.route-footer { bottom: 8px; }
+.map-header .spacer,
+.route-footer .spacer { flex: 1 1 auto; }
+
+.chip {
+  pointer-events: auto;
+  box-sizing: border-box;
+  min-height: 26px;
+  padding: 4px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+/* Compound selectors so these beat the per-chip `display: block` rules below. */
+.map-header .chip:empty,
+.route-footer .chip:empty,
+.map-header .chip[hidden],
+.route-footer .chip[hidden] { display: none; }
+.zoom.chip,
+.route-actions.chip { padding: 3px; }
+
+.map-header .map-name {
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .map-header button {
-  width: 20px; height: 18px; margin-left: 4px;
+  width: 20px; height: 18px;
   background: color-mix(in srgb, var(--fg, #ddd) 10%, transparent);
   color: var(--fg);
   border: 1px solid var(--border);
@@ -336,18 +381,11 @@ body {
 .map-svg .shades-exit-label { fill: var(--bg); }
 
 /* ─── Route footer ─────────────────────────────────────────────────────────── */
-.route-footer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 24px;
-  padding: 0 8px;
-  background: var(--bg-elevated);
-  border-top: 1px solid var(--border);
-  flex: 0 0 auto;
-}
 .route-dest {
-  flex: 1;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 16px;
   color: var(--muted);
   font-size: 11px;
   white-space: nowrap;
@@ -382,7 +420,10 @@ body {
   color: var(--fg);
 }
 .route-error {
-  flex: 1;
+  display: block;
+  flex: 0 1 auto;
+  min-width: 0;
+  line-height: 16px;
   color: var(--ansi-9, #ff6b6b);
   font-size: 11px;
   white-space: nowrap;

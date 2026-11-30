@@ -273,7 +273,7 @@ $routeRecenter.addEventListener("click", async () => {
 $footer.addEventListener("pointerenter", () => {
   const text = $routeDest.textContent;
   if (!text) return;
-  const r = $footer.getBoundingClientRect();
+  const r = $routeDest.getBoundingClientRect();
   panel.tooltip.show({ x: r.left, y: r.top, width: r.width, height: r.height }, { title: text });
 });
 $footer.addEventListener("pointerleave", () => panel.tooltip.hide());
